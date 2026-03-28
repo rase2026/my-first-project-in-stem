@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Online Library System | Digital Book Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0fc 0%, #d9e4f5 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        /* main container */
+        .library-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(2px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 1px 2px rgba(0,0,0,0.05);
+            padding: 1.8rem 2rem;
+            transition: all 0.2s;
+        }
+
+        /* header area */
+        .library-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(59, 91, 129, 0.2);
+            padding-bottom: 1.2rem;
+        }
+        .title-section h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e3c5c, #2b5a8c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .title-section p {
+            color: #2c4c6e;
+            font-weight: 500;
+            margin-top: 6px;
+            font-size: 0.9rem;
+        }
+        .stats-badge {
+            background: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            display: flex;
+            gap: 1.8rem;
+            font-weight: 600;
+        }
+        .stats-badge span {
+            color: #1f6392;
+        }
+        .stats-badge .stat-number {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #0a314b;
+            margin-left: 6px;
+        }
+
+        /* dashboard cards quick actions */
+        .action-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background: rgba(255,255,240,0.5);
+            padding: 1rem 1.2rem;
+            border-radius: 2rem;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn {
+            border: none;
+            background: white;
+            padding: 0.6rem 1.3rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background: #1f6392;
+            color: white;
+            box-shadow: 0 6px 12px -8px #1f639260;
+        }
+        .btn-primary:hover {
+            background: #0e4b72;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            border: 1px solid #b9cfec;
+            background: #fefefe;
+        }
+        .btn-outline:hover {
+            background: #e6f0fa;
+            border-color: #7fa1c2;
+        }
+        .btn-danger {
+            background: #fff0f0;
+            color: #b13e3e;
+            border: 1px solid #ffcdcd;
+        }
+        .btn-danger:hover {
+            background: #ffe0e0;
+            color: #941e1e;
+        }
+
+        /* two column layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 0.9fr;
+            gap: 1.8rem;
+        }
+        @media (max-width: 850px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            .library-container {
+                padding: 1.2rem;
+            }
+        }
+
+        /* cards */
+        .card {
+            background: white;
+            border-radius: 1.8rem;
+            padding: 1.3rem 1.5rem;
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08);
+            transition: 0.1s;
+            border: 1px solid rgba(156, 188, 217, 0.4);
+        }
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1f3b4c;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 5px solid #2c7cb6;
+            padding-left: 14px;
+        }
+
+        /* book list table style */
+        .book-list {
+            max-height: 380px;
+            overflow-y: auto;
+            border-radius: 1rem;
+        }
+        .book-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.9rem 0.6rem;
+            border-bottom: 1px solid #eef2f7;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .book-info h4 {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        .book-info p {
+            font-size: 0.75rem;
+            color: #5d7182;
+        }
+        .status-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.7rem;
+            border-radius: 40px;
+            background: #eef2fa;
+            color: #1e5a7d;
+        }
+        .status-badge.available {
+            background: #e0f3e8;
+            color: #1f7840;
+        }
+        .status-badge.borrowed {
+            background: #ffe8e0;
+            color: #bc5a2c;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 30px;
+            transition: 0.1s;
+        }
+        .icon-btn.borrow-btn {
+            color: #2c7cb6;
+        }
+        .icon-btn.return-btn {
+            color: #5e9c6b;
+        }
+        .icon-btn:hover {
+            background: #eef2fa;
+        }
+
+        /* member list */
+        .member-list {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eef2f7;
+        }
+        .member-name {
+            font-weight: 600;
+        }
+        .member-email {
+            font-size: 0.7rem;
+            color: gray;
+        }
+
+        /* forms */
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 1rem 0 0.8rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #3e6b8c;
+        }
+        input, select {
+            padding: 10px 12px;
+            border-radius: 1.2rem;
+            border: 1px solid #cbdde9;
+            background: #fefefe;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #1f6392;
+            box-shadow: 0 0 0 2px rgba(31,99,146,0.2);
+        }
+
+        /* transaction log */
+        .log-area {
+            margin-top: 1.5rem;
+            background: #f8fafd;
+            border-radius: 1.2rem;
+            padding: 0.8rem;
+            font-size: 0.75rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px dashed #cbdde9;
+            color: #2b4d6a;
+            font-family: monospace;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(to right, #c0d4e8, transparent);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #4f6f8a;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+<div class="library-container">
+    <div class="library-header">
+        <div class="title-section">
+            <h1>📖  Online Library System</h1>
+            <p>Manage books, members, borrows & returns — real-time digital catalog</p>
+        </div>
+        <div class="stats-badge">
+            <div>📚 Total Books <span class="stat-number" id="totalBooksCount">0</span></div>
+            <div>🔄 Borrowed <span class="stat-number" id="borrowedCount">0</span></div>
+            <div>👥 Members <span class="stat-number" id="totalMembersCount">0</span></div>
+        </div>
+    </div>
+
+    <div class="action-panel">
+        <div style="display: flex; gap: 8px;">
+            <button class="btn btn-primary" id="showAddBookModalBtn">➕ Add New Book</button>
+            <button class="btn btn-outline" id="showAddMemberModalBtn">👤 Register Member</button>
+        </div>
+        <div>
+            <button class="btn btn-outline" id="resetDemoDataBtn">🔄 Reset Demo Data</button>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- LEFT: Books collection -->
+        <div class="card">
+            <div class="card-title">📘  Book Collection</div>
+            <div class="book-list" id="bookListContainer">
+                <!-- dynamic books list -->
+            </div>
+            <div class="flex-between" style="margin-top: 12px;">
+                <small style="color:#4d6e8a;">⚡ Click borrow/return to manage</small>
+                <span id="bookListInfo"></span>
+            </div>
+        </div>
+
+        <!-- RIGHT: Members & actions -->
+        <div>
+            <div class="card">
+                <div class="card-title">👥  Library Members</div>
+                <div class="member-list" id="memberListContainer">
+                    <!-- dynamic members list -->
+                </div>
+                <button id="showAllBorrowingsBtn" class="btn btn-outline" style="margin-top: 12px; width: 100%;">📋 View All Active Borrowings</button>
+            </div>
+
+            <!-- Quick borrow section -->
+            <div class="card" style="margin-top: 1.2rem;">
+                <div class="card-title">🔄  Quick Borrow / Return</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>📖 Select Book</label>
+                        <select id="borrowBookSelect"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>👤 Select Member</label>
+                        <select id="borrowMemberSelect"></select>
+                    </div>
+                    <div style="display: flex; gap: 10px; margin-top: 5px;">
+                        <button id="quickBorrowBtn" class="btn btn-primary" style="flex:1">📗 Borrow Book</button>
+                        <button id="quickReturnBtn" class="btn btn-outline" style="flex:1">📘 Return Book</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity log -->
+            <div class="card" style="margin-top: 1.2rem;">
+                <div class="card-title">📜  Activity Log</div>
+                <div id="logMessages" class="log-area">
+                    <div class="log-entry">✨ System ready. Start managing library!</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        📌 Online Library System — keep track of borrowed books, members, and transactions.
+    </footer>
+</div>
+
+<!-- Modal for Add Book (simple inline dialog) -->
+<div id="bookModal" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index:1000;">
+    <div style="background: white; max-width: 420px; width: 90%; border-radius: 2rem; padding: 1.8rem; box-shadow: 0 25px 40px black;">
+        <h3 style="margin-bottom: 1rem;">➕ Add New Book</h3>
+        <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Title *</label>
+            <input type="text" id="newBookTitle" placeholder="e.g., The Great Gatsby">
+        </div>
+        <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Author</label>
+            <input type="text" id="newBookAuthor" placeholder="Author name">
+        </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label>ISBN / ID</label>
+            <input type="text" id="newBookIsbn" placeholder="Optional unique code">
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button id="closeBookModalBtn" class="btn btn-outline">Cancel</button>
+            <button id="confirmAddBookBtn" class="btn btn-primary">Add Book</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Add Member -->
+<div id="memberModal" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.4); align-items: center; justify-content: center; z-index:1000;">
+    <div style="background: white; max-width: 420px; width: 90%; border-radius: 2rem; padding: 1.8rem;">
+        <h3 style="margin-bottom: 1rem;">📝 Register New Member</h3>
+        <div class="form-group" style="margin-bottom: 1rem;">
+            <label>Full Name *</label>
+            <input type="text" id="newMemberName" placeholder="e.g., Sarah Johnson">
+        </div>
+        <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label>Email</label>
+            <input type="email" id="newMemberEmail" placeholder="member@library.com">
+        </div>
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+            <button id="closeMemberModalBtn" class="btn btn-outline">Cancel</button>
+            <button id="confirmAddMemberBtn" class="btn btn-primary">Register</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- DATA MODELS ----------
+    let books = [
+        { id: "b1", title: "The Midnight Library", author: "Matt Haig", isbn: "9780525559474", borrowedBy: null, borrowerId: null },
+        { id: "b2", title: "Dune", author: "Frank Herbert", isbn: "0441013597", borrowedBy: null, borrowerId: null },
+        { id: "b3", title: "Project Hail Mary", author: "Andy Weir", isbn: "0593135202", borrowedBy: null, borrowerId: null },
+        { id: "b4", title: "Klara and the Sun", author: "Kazuo Ishiguro", isbn: "057136487X", borrowedBy: null, borrowerId: null }
+    ];
+    
+    let members = [
+        { id: "m1", name: "Emma Watson", email: "emma@readers.com" },
+        { id: "m2", name: "Liam Chen", email: "liam@bookclub.org" },
+        { id: "m3", name: "Zara Ahmed", email: "zara.library@example.com" }
+    ];
+
+    // Pre-borrow some demo data to show borrowed status (optional)
+    // Borrow one book for demo clarity: b2 to m1
+    function initDemoBorrow() {
+        const duneBook = books.find(b => b.id === "b2");
+        const emma = members.find(m => m.id === "m1");
+        if(duneBook && emma && !duneBook.borrowedBy) {
+            duneBook.borrowedBy = emma.name;
+            duneBook.borrowerId = emma.id;
+            addLog(`📖 Book "${duneBook.title}" borrowed by ${emma.name} (demo example)`);
+        }
+        // b4 borrowed to m3 for demo
+        const klaraBook = books.find(b => b.id === "b4");
+        const zara = members.find(m => m.id === "m3");
+        if(klaraBook && zara && !klaraBook.borrowedBy) {
+            klaraBook.borrowedBy = zara.name;
+            klaraBook.borrowerId = zara.id;
+            addLog(`📖 Book "${klaraBook.title}" borrowed by ${zara.name} (demo example)`);
+        }
+    }
+
+    // Log storage
+    let activityLogs = [];
+
+    function addLog(message) {
+        const timestamp = new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+        const logEntry = `[${timestamp}] ${message}`;
+        activityLogs.unshift(logEntry);
+        if(activityLogs.length > 20) activityLogs.pop();
+        renderLogs();
+    }
+
+    function renderLogs() {
+        const logContainer = document.getElementById('logMessages');
+        if(!logContainer) return;
+        if(activityLogs.length === 0) {
+            logContainer.innerHTML = '<div class="log-entry">✨ No recent activity</div>';
+            return;
+        }
+        logContainer.innerHTML = activityLogs.map(msg => `<div class="log-entry">${msg}</div>`).join('');
+    }
+
+    // Helper functions: update UI
+    function updateStats() {
+        document.getElementById('totalBooksCount').innerText = books.length;
+        const borrowedBooksCount = books.filter(b => b.borrowedBy !== null).length;
+        document.getElementById('borrowedCount').innerText = borrowedBooksCount;
+        document.getElementById('totalMembersCount').innerText = members.length;
+    }
+
+    function renderBooks() {
+        const container = document.getElementById('bookListContainer');
+        if(!container) return;
+        if(books.length === 0) {
+            container.innerHTML = '<div style="padding: 1rem; text-align:center;">📭 No books in library. Add some!</div>';
+            return;
+        }
+        container.innerHTML = books.map(book => {
+            const isBorrowed = book.borrowedBy !== null;
+            const statusText = isBorrowed ? `Borrowed by ${book.borrowedBy}` : 'Available';
+            const statusClass = isBorrowed ? 'borrowed' : 'available';
+            return `
+                <div class="book-item" data-book-id="${book.id}">
+                    <div class="book-info">
+                        <h4>📕 ${escapeHtml(book.title)}</h4>
+                        <p>${escapeHtml(book.author)} | ${book.isbn || 'no ISBN'}</p>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div class="action-buttons">
+                        ${!isBorrowed ? `<button class="icon-btn borrow-btn" data-action="borrow" data-id="${book.id}" title="Borrow">📖 Borrow</button>` : 
+                                         `<button class="icon-btn return-btn" data-action="return" data-id="${book.id}" title="Return Book">🔄 Return</button>`}
+                    </div>
+                </div>
+            `;
+        }).join('');
+        // attach event listeners dynamically
+        document.querySelectorAll('.borrow-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const bookId = btn.getAttribute('data-id');
+                openBorrowForBook(bookId);
+            });
+        });
+        document.querySelectorAll('.return-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const bookId = btn.getAttribute('data-id');
+                returnBookById(bookId);
+            });
+        });
+    }
+
+    function renderMembers() {
+        const container = document.getElementById('memberListContainer');
+        if(!container) return;
+        if(members.length === 0) {
+            container.innerHTML = '<div style="padding: 1rem; text-align:center;">👤 No members yet. Register a member.</div>';
+            return;
+        }
+        container.innerHTML = members.map(m => `
+            <div class="member-item">
+                <div>
+                    <div class="member-name">${escapeHtml(m.name)}</div>
+                    <div class="member-email">${escapeHtml(m.email || 'no email')}</div>
+                </div>
+                <div><small style="color:#2c7cb6;">ID: ${m.id}</small></div>
+            </div>
+        `).join('');
+    }
+
+    function refreshSelects() {
+        const bookSelect = document.getElementById('borrowBookSelect');
+        const memberSelect = document.getElementById('borrowMemberSelect');
+        if(bookSelect) {
+            bookSelect.innerHTML = '<option value="">-- Select Book --</option>' + books.map(book => {
+                const isBorrowed = book.borrowedBy !== null;
+                return `<option value="${book.id}" ${isBorrowed ? 'disabled' : ''}>${book.title} ${isBorrowed ? '(borrowed)' : '✔️ available'}</option>`;
+            }).join('');
+        }
+        if(memberSelect) {
+            memberSelect.innerHTML = '<option value="">-- Select Member --</option>' + members.map(m => `<option value="${m.id}">${m.name} (${m.email || ''})</option>`).join('');
+        }
+    }
+
+    // Borrow Logic
+    function borrowBook(bookId, memberId) {
+        const book = books.find(b => b.id === bookId);
+        const member = members.find(m => m.id === memberId);
+        if(!book) { addLog("❌ Book not found"); return false; }
+        if(!member) { addLog("❌ Member not found"); return false; }
+        if(book.borrowedBy !== null) { addLog(`❌ "${book.title}" is already borrowed by ${book.borrowedBy}`); return false; }
+        book.borrowedBy = member.name;
+        book.borrowerId = member.id;
+        addLog(`📚 SUCCESS: ${member.name} borrowed "${book.title}"`);
+        updateAllUI();
+        return true;
+    }
+
+    function returnBookById(bookId) {
+        const book = books.find(b => b.id === bookId);
+        if(!book) { addLog("❌ Book not found for return"); return; }
+        if(book.borrowedBy === null) { addLog(`⚠️ "${book.title}" is not currently borrowed.`); return; }
+        const borrowerName = book.borrowedBy;
+        book.borrowedBy = null;
+        book.borrowerId = null;
+        addLog(`🔄 RETURN: "${book.title}" returned by ${borrowerName}`);
+        updateAllUI();
+    }
+
+    function openBorrowForBook(bookId) {
+        const book = books.find(b => b.id === bookId);
+        if(!book) return;
+        if(book.borrowedBy) {
+            addLog(`⚠️ ${book.title} is already borrowed. Use return first.`);
+            return;
+        }
+        if(members.length === 0) {
+            addLog("❌ No members registered. Please add a member first.");
+            return;
+        }
+        // simple prompt using select via quick borrow area: auto fill
+        const memberSelect = document.getElementById('borrowMemberSelect');
+        const bookSelect = document.getElementById('borrowBookSelect');
+        if(bookSelect) bookSelect.value = book.id;
+        // Scroll or highlight quick panel
+        addLog(`👉 Select a member from dropdown and click "Borrow Book" to borrow "${book.title}"`);
+        document.getElementById('borrowMemberSelect')?.focus();
+    }
+
+    function quickBorrow() {
+        const bookId = document.getElementById('borrowBookSelect').value;
+        const memberId = document.getElementById('borrowMemberSelect').value;
+        if(!bookId || !memberId) {
+            addLog("⚠️ Please select both a book and a member.");
+            return;
+        }
+        borrowBook(bookId, memberId);
+        document.getElementById('borrowBookSelect').value = "";
+        document.getElementById('borrowMemberSelect').value = "";
+    }
+
+    function quickReturn() {
+        const bookId = document.getElementById('borrowBookSelect').value;
+        if(!bookId) {
+            addLog("⚠️ Select a book to return.");
+            return;
+        }
+        returnBookById(bookId);
+        document.getElementById('borrowBookSelect').value = "";
+    }
+
+    function addNewBook(title, author, isbn) {
+        if(!title.trim()) { addLog("❌ Book title required"); return false; }
+        const newId = "b" + Date.now() + Math.floor(Math.random()*1000);
+        const newBook = {
+            id: newId,
+            title: title.trim(),
+            author: author.trim() || "Unknown Author",
+            isbn: isbn.trim() || "N/A",
+            borrowedBy: null,
+            borrowerId: null
+        };
+        books.push(newBook);
+        addLog(`📘 New book added: "${newBook.title}" by ${newBook.author}`);
+        updateAllUI();
+        return true;
+    }
+
+    function addNewMember(name, email) {
+        if(!name.trim()) { addLog("❌ Member name required"); return false; }
+        const newId = "m" + Date.now() + Math.floor(Math.random()*1000);
+        const newMember = {
+            id: newId,
+            name: name.trim(),
+            email: email.trim() || ""
+        };
+        members.push(newMember);
+        addLog(`👤 New member registered: ${newMember.name}`);
+        updateAllUI();
+        return true;
+    }
+
+    function resetDemoData() {
+        books = [
+            { id: "b1", title: "The Midnight Library", author: "Matt Haig", isbn: "9780525559474", borrowedBy: null, borrowerId: null },
+            { id: "b2", title: "Dune", author: "Frank Herbert", isbn: "0441013597", borrowedBy: null, borrowerId: null },
+            { id: "b3", title: "Project Hail Mary", author: "Andy Weir", isbn: "0593135202", borrowedBy: null, borrowerId: null },
+            { id: "b4", title: "Klara and the Sun", author: "Kazuo Ishiguro", isbn: "057136487X", borrowedBy: null, borrowerId: null }
+        ];
+        members = [
+            { id: "m1", name: "Emma Watson", email: "emma@readers.com" },
+            { id: "m2", name: "Liam Chen", email: "liam@bookclub.org" },
+            { id: "m3", name: "Zara Ahmed", email: "zara.library@example.com" }
+        ];
+        // set demo borrows
+        const dune = books.find(b => b.id === "b2");
+        if(dune) { dune.borrowedBy = "Emma Watson"; dune.borrowerId = "m1"; }
+        const klara = books.find(b => b.id === "b4");
+        if(klara) { klara.borrowedBy = "Zara Ahmed"; klara.borrowerId = "m3"; }
+        addLog("🔄 System reset to default demo data with sample borrows.");
+        updateAllUI();
+    }
+
+    function showAllBorrowings() {
+        const borrowedBooks = books.filter(b => b.borrowedBy !== null);
+        if(borrowedBooks.length === 0) {
+            addLog("📭 No books are currently borrowed.");
+            return;
+        }
+        let msg = "📌 Active borrowings: ";
+        borrowedBooks.forEach(b => { msg += `"${b.title}" → ${b.borrowedBy}; `; });
+        addLog(msg);
+    }
+
+    function updateAllUI() {
+        renderBooks();
+        renderMembers();
+        updateStats();
+        refreshSelects();
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // Modal handling
+    const bookModal = document.getElementById('bookModal');
+    const memberModal = document.getElementById('memberModal');
+    document.getElementById('showAddBookModalBtn').onclick = () => { bookModal.style.display = 'flex'; };
+    document.getElementById('closeBookModalBtn').onclick = () => { bookModal.style.display = 'none'; };
+    document.getElementById('confirmAddBookBtn').onclick = () => {
+        const title = document.getElementById('newBookTitle').value;
+        const author = document.getElementById('newBookAuthor').value;
+        const isbn = document.getElementById('newBookIsbn').value;
+        addNewBook(title, author, isbn);
+        bookModal.style.display = 'none';
+        document.getElementById('newBookTitle').value = '';
+        document.getElementById('newBookAuthor').value = '';
+        document.getElementById('newBookIsbn').value = '';
+    };
+    document.getElementById('showAddMemberModalBtn').onclick = () => { memberModal.style.display = 'flex'; };
+    document.getElementById('closeMemberModalBtn').onclick = () => { memberModal.style.display = 'none'; };
+    document.getElementById('confirmAddMemberBtn').onclick = () => {
+        const name = document.getElementById('newMemberName').value;
+        const email = document.getElementById('newMemberEmail').value;
+        addNewMember(name, email);
+        memberModal.style.display = 'none';
+        document.getElementById('newMemberName').value = '';
+        document.getElementById('newMemberEmail').value = '';
+    };
+    document.getElementById('quickBorrowBtn').onclick = quickBorrow;
+    document.getElementById('quickReturnBtn').onclick = quickReturn;
+    document.getElementById('resetDemoDataBtn').onclick = resetDemoData;
+    document.getElementById('showAllBorrowingsBtn').onclick = showAllBorrowings;
+
+    window.onclick = function(e) { if(e.target === bookModal) bookModal.style.display='none'; if(e.target === memberModal) memberModal.style.display='none'; };
+    
+    // initial load
+    initDemoBorrow();
+    updateAllUI();
+    addLog("🏛️ Online Library System started. Use actions to manage books and members.");
+</script>
+</body>
+</html>

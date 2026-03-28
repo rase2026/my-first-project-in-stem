@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="IFA BORU Boarding School - Library Management System">
+  <meta name="author" content="IFA BORU">
+  <title>IFA BORU - Lend Book</title>
+
+  <!-- Google Fonts: Lora + Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --cream: #fef7e8;
+      --sage-light: #e2f0d6;
+      --sage: #8bb56f;
+      --sage-dark: #6a8e4e;
+      --dark: #2c3e2f;
+      --charcoal: #2d3e2f;
+      --rose: #f2ded0;
+      --gold: #d4af37;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Manrope', sans-serif;
+      background: linear-gradient(135deg, var(--cream) 0%, #f5ede1 100%);
+      min-height: 100vh;
+      color: var(--dark);
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 280px;
+      height: 100vh;
+      background: linear-gradient(135deg, var(--dark) 0%, #1e2a1f 100%);
+      color: white;
+      padding: 2rem 1.5rem;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .sidebar__brand {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--sage);
+    }
+
+    .sidebar__logo {
+      font-size: 2rem;
+      font-weight: 800;
+      font-family: 'Lora', serif;
+      letter-spacing: 2px;
+    }
+
+    .sidebar__logo span {
+      color: var(--sage);
+      font-size: 2.5rem;
+    }
+
+    .sidebar__tagline {
+      font-size: 0.85rem;
+      opacity: 0.8;
+      margin-top: 0.5rem;
+    }
+
+    .sidebar__nav {
+      margin: 2rem 0;
+    }
+
+    .sidebar__nav ul {
+      list-style: none;
+    }
+
+    .sidebar__nav li {
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar__nav a {
+      color: white;
+      text-decoration: none;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .sidebar__nav a:hover,
+    .sidebar__nav a.active {
+      background: var(--sage);
+      color: var(--dark);
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+    }
+
+    .sidebar__footer {
+      position: absolute;
+      bottom: 2rem;
+      left: 1.5rem;
+      right: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    /* Main Content */
+    .main {
+      margin-left: 280px;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+
+    /* Lend Book Container */
+    .lend-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 2.5rem;
+      font-family: 'Lora', serif;
+      color: var(--dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+      color: #666;
+      font-size: 1.1rem;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-family: 'Manrope', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(139, 181, 111, 0.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--sage) 0%, var(--sage-dark) 100%);
+      color: white;
+      padding: 14px 30px;
+      border: none;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(139, 181, 111, 0.3);
+    }
+
+    /* Info Cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .info-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border-left: 4px solid var(--sage);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .info-card h3 {
+      color: var(--sage-dark);
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .info-card p {
+      margin: 0.5rem 0;
+      color: #555;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Message */
+    .message {
+      padding: 1rem;
+      border-radius: 12px;
+      margin-top: 1rem;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+
+    .message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+
+    .message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+
+    /* Transaction History */
+    .history-card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .history-card h3 {
+      color: var(--dark);
+      margin-bottom: 1.5rem;
+      font-size: 1.3rem;
+    }
+
+    .transaction-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .transaction-item {
+      padding: 1rem;
+      border-bottom: 1px solid #e0e0e0;
+      transition: background 0.3s ease;
+    }
+
+    .transaction-item:hover {
+      background: #f8f9fa;
+    }
+
+    .transaction-title {
+      font-weight: 600;
+      color: var(--dark);
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .transaction-details {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #999;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile Menu */
+    .hamburger {
+      display: none;
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 1100;
+      background: var(--sage);
+      border: none;
+      padding: 0.75rem;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .hamburger__lines {
+      width: 25px;
+      height: 20px;
+      position: relative;
+    }
+
+    .hamburger__lines span {
+      position: absolute;
+      width: 100%;
+      height: 2px;
+      background: white;
+      transition: all 0.3s ease;
+    }
+
+    .hamburger__lines span:nth-child(1) { top: 0; }
+    .hamburger__lines span:nth-child(2) { top: 9px; }
+    .hamburger__lines span:nth-child(3) { top: 18px; }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 999;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      
+      .main {
+        margin-left: 0;
+        padding: 1rem;
+      }
+      
+      .hamburger {
+        display: block;
+      }
+      
+      .sidebar-overlay.open {
+        display: block;
+      }
+      
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Hamburger Button -->
+  <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+    <div class="hamburger__lines">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </button>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo">IFA<span>B</span>ORU</div>
+      <div class="sidebar__tagline">Boarding School</div>
+    </div>
+    <nav class="sidebar__nav">
+      <ul>
+        <li><a href="index.html"><span class="nav-icon">📚</span> Home</a></li>
+        <li><a href="lend-book.html" class="active"><span class="nav-icon">📖</span> Lend Book</a></li>
+        <li><a href="return-book.html"><span class="nav-icon">🔄</span> Return Book</a></li>
+        <li><a href="read-book.html"><span class="nav-icon">📘</span> Read Book</a></li>
+        <li><a href="#"><span class="nav-icon">⭐</span> Catalog</a></li>
+        <li><a href="#"><span class="nav-icon">👥</span> Members</a></li>
+      </ul>
+    </nav>
+    <div class="sidebar__footer">
+      <strong>Library Hours</strong><br>
+      Mon – Fri: 8am – 8pm<br>
+      Sat – Sun: 9am – 5pm
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <div class="lend-container">
+      <!-- Page Header -->
+      <div class="page-header">
+        <h1>📖 Lend a Book</h1>
+        <p>Issue books to students and staff members</p>
+      </div>
+
+      <!-- Lend Book Form -->
+      <div class="form-card">
+        <form id="lendBookForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bookId">📕 Book ID / ISBN</label>
+              <input type="text" id="bookId" name="bookId" required placeholder="Enter Book ID or ISBN" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="memberId">👤 Member ID</label>
+              <input type="text" id="memberId" name="memberId" required placeholder="Enter Student/Staff ID" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="issueDate">📅 Issue Date</label>
+              <input type="date" id="issueDate" name="issueDate" required>
+            </div>
+            <div class="form-group">
+              <label for="dueDate">⏰ Due Date</label>
+              <input type="date" id="dueDate" name="dueDate" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">📖 Issue Book</button>
+        </form>
+
+        <div id="message" class="message"></div>
+      </div>
+
+      <!-- Book & Member Info -->
+      <div class="info-grid">
+        <div id="bookInfo" class="info-card hidden">
+          <h3>📖 Book Information</h3>
+          <div id="bookInfoContent"></div>
+        </div>
+        <div id="memberInfo" class="info-card hidden">
+          <h3>👤 Member Information</h3>
+          <div id="memberInfoContent"></div>
+        </div>
+      </div>
+
+      <!-- Transaction History -->
+      <div class="history-card">
+        <h3>📋 Recent Transactions</h3>
+        <div id="transactionList" class="transaction-list">
+          <div class="empty-state">No transactions yet. Start lending books!</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Book Database
+    const booksDatabase = {
+      '9780132350884': { 
+        title: 'Clean Code', 
+        author: 'Robert C. Martin', 
+        year: 2008,
+        available: true,
+        copies: 3
+      },
+      '9780201633610': { 
+        title: 'Design Patterns', 
+        author: 'Erich Gamma', 
+        year: 1994,
+        available: true,
+        copies: 2
+      },
+      '9780735619678': { 
+        title: 'Code Complete', 
+        author: 'Steve McConnell', 
+        year: 2004,
+        available: false,
+        copies: 1
+      },
+      '9780262033848': { 
+        title: 'Introduction to Algorithms', 
+        author: 'Thomas H. Cormen', 
+        year: 2009,
+        available: true,
+        copies: 5
+      },
+      '9780201616224': { 
+        title: 'The Pragmatic Programmer', 
+        author: 'David Thomas', 
+        year: 1999,
+        available: true,
+        copies: 3
+      }
+    };
+
+    // Member Database
+    const membersDatabase = {
+      'STU001': { name: 'Alemitu Bekele', type: 'Student', grade: 'Grade 10', active: true },
+      'STU002': { name: 'Biruk Tesfaye', type: 'Student', grade: 'Grade 12', active: true },
+      'STU003': { name: 'Chaltu Dibaba', type: 'Student', grade: 'Grade 9', active: true },
+      'STF001': { name: 'Dr. Tadesse Alemayehu', type: 'Staff', department: 'Mathematics', active: true },
+      'STF002': { name: 'Mrs. Genet Assefa', type: 'Staff', department: 'English', active: true }
+    };
+
+    // Set default dates
+    const today = new Date().toISOString().split('T')[0];
+    const defaultDueDate = new Date();
+    defaultDueDate.setDate(defaultDueDate.getDate() + 14);
+    const dueDateStr = defaultDueDate.toISOString().split('T')[0];
+    
+    document.getElementById('issueDate').value = today;
+    document.getElementById('dueDate').value = dueDateStr;
+
+    // Check book availability
+    document.getElementById('bookId').addEventListener('input', function() {
+      const bookId = this.value.trim();
+      const bookInfoDiv = document.getElementById('bookInfo');
+      const bookInfoContent = document.getElementById('bookInfoContent');
+      
+      if (bookId && booksDatabase[bookId]) {
+        const book = booksDatabase[bookId];
+        const availableStatus = book.available && book.copies > 0;
+        bookInfoContent.innerHTML = `
+          <p><strong>Title:</strong> ${book.title}</p>
+          <p><strong>Author:</strong> ${book.author}</p>
+          <p><strong>Year:</strong> ${book.year}</p>
+          <p><strong>Copies Available:</strong> ${book.copies}</p>
+          <p><strong>Status:</strong> <span style="color: ${availableStatus ? 'green' : 'red'};">${availableStatus ? '✓ Available' : '✗ Not Available'}</span></p>
+        `;
+        bookInfoDiv.classList.remove('hidden');
+      } else if (bookId) {
+        bookInfoContent.innerHTML = `<p style="color: red;">❌ Book not found with ID: ${bookId}</p>`;
+        bookInfoDiv.classList.remove('hidden');
+      } else {
+        bookInfoDiv.classList.add('hidden');
+      }
+    });
+
+    // Check member information
+    document.getElementById('memberId').addEventListener('input', function() {
+      const memberId = this.value.trim();
+      const memberInfoDiv = document.getElementById('memberInfo');
+      const memberInfoContent = document.getElementById('memberInfoContent');
+      
+      if (memberId && membersDatabase[memberId]) {
+        const member = membersDatabase[memberId];
+        memberInfoContent.innerHTML = `
+          <p><strong>Name:</strong> ${member.name}</p>
+          <p><strong>Type:</strong> ${member.type}</p>
+          ${member.grade ? `<p><strong>Grade:</strong> ${member.grade}</p>` : ''}
+          ${member.department ? `<p><strong>Department:</strong> ${member.department}</p>` : ''}
+          <p><strong>Status:</strong> <span style="color: ${member.active ? 'green' : 'red'};">${member.active ? '✓ Active' : '✗ Inactive'}</span></p>
+        `;
+        memberInfoDiv.classList.remove('hidden');
+      } else if (memberId) {
+        memberInfoContent.innerHTML = `<p style="color: red;">❌ Member not found with ID: ${memberId}</p>`;
+        memberInfoDiv.classList.remove('hidden');
+      } else {
+        memberInfoDiv.classList.add('hidden');
+      }
+    });
+
+    // Load transactions from localStorage
+    function loadTransactions() {
+      const transactions = JSON.parse(localStorage.getItem('libraryTransactions') || '[]');
+      const transactionList = document.getElementById('transactionList');
+      
+      if (transactions.length === 0) {
+        transactionList.innerHTML = '<div class="empty-state">📭 No transactions yet. Start lending books!</div>';
+        return;
+      }
+      
+      transactionList.innerHTML = transactions.slice().reverse().map(transaction => `
+        <div class="transaction-item">
+          <div class="transaction-title">📖 ${transaction.bookTitle}</div>
+          <div class="transaction-details">
+            👤 ${transaction.memberName}<br>
+            📅 Issued: ${transaction.issueDate}<br>
+            ⏰ Due: ${transaction.dueDate}<br>
+            🆔 ID: ${transaction.transactionId}
+          </div>
+          <span class="status-badge">${transaction.status}</span>
+        </div>
+      `).join('');
+    }
+
+    // Show message
+    function showMessage(text, type) {
+      const messageDiv = document.getElementById('message');
+      messageDiv.innerHTML = text;
+      messageDiv.className = `message ${type}`;
+      
+      setTimeout(() => {
+        messageDiv.className = 'message';
+        messageDiv.innerHTML = '';
+      }, 5000);
+    }
+
+    // Handle form submission
+    document.getElementById('lendBookForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const bookId = document.getElementById('bookId').value.trim();
+      const memberId = document.getElementById('memberId').value.trim();
+      const issueDate = document.getElementById('issueDate').value;
+      const dueDate = document.getElementById('dueDate').value;
+      
+      // Validate book
+      if (!booksDatabase[bookId]) {
+        showMessage('❌ Book not found in the database! Please check the Book ID.', 'error');
+        return;
+      }
+      
+      if (!booksDatabase[bookId].available || booksDatabase[bookId].copies <= 0) {
+        showMessage(`❌ "${booksDatabase[bookId].title}" is currently not available for lending!`, 'error');
+        return;
+      }
+      
+      // Validate member
+      if (!membersDatabase[memberId]) {
+        showMessage('❌ Member not found in the database! Please check the Member ID.', 'error');
+        return;
+      }
+      
+      if (!membersDatabase[memberId].active) {
+        showMessage(`❌ ${membersDatabase[memberId].name} account is inactive!`, 'error');
+        return;
+      }
+      
+      // Validate dates
+      if (new Date(issueDate) > new Date(dueDate)) {
+        showMessage('❌ Due date must be after issue date!', 'error');
+        return;
+      }
+      
+      // Create transaction
+      const transaction = {
+        transactionId: 'TXN' + Date.now(),
+        bookId: bookId,
+        bookTitle: booksDatabase[bookId].title,
+        memberId: memberId,
+        memberName: membersDatabase[memberId].name,
+        issueDate: issueDate,
+        dueDate: dueDate,
+        status: 'Issued',
+        timestamp: new Date().toISOString()
+      };
+      
+      // Update book availability
+      booksDatabase[bookId].copies--;
+      if (booksDatabase[bookId].copies === 0) {
+        booksDatabase[bookId].available = false;
+      }
+      
+      // Save transaction
+      let transactions = JSON.parse(localStorage.getItem('libraryTransactions') || '[]');
+      transactions.push(transaction);
+      localStorage.setItem('libraryTransactions', JSON.stringify(transactions));
+      
+      // Show success message
+      showMessage(`
+        ✅ <strong>Book Successfully Issued!</strong><br><br>
+        📖 Book: ${transaction.bookTitle}<br>
+        👤 Member: ${transaction.memberName}<br>
+        🆔 Transaction ID: ${transaction.transactionId}<br>
+        ⏰ Due Date: ${dueDate}<br><br>
+        Please return the book by the due date.
+      `, 'success');
+      
+      // Reset form
+      document.getElementById('bookId').value = '';
+      document.getElementById('memberId').value = '';
+      document.getElementById('bookInfo').classList.add('hidden');
+      document.getElementById('memberInfo').classList.add('hidden');
+      document.getElementById('issueDate').value = today;
+      document.getElementById('dueDate').value = dueDateStr;
+      
+      // Reload transactions
+      loadTransactions();
+    });
+    
+    // Due date validation
+    document.getElementById('issueDate').addEventListener('change', function() {
+      const issueDate = this.value;
+      const dueDateInput = document.getElementById('dueDate');
+      if (dueDateInput.value < issueDate) {
+        dueDateInput.value = issueDate;
+      }
+      dueDateInput.min = issueDate;
+    });
+    
+    // Initialize
+    loadTransactions();
+    
+    // Mobile menu toggle
+    const hamburger = document.getElementById('hamburger');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    
+    function toggleSidebar() {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('open');
+    }
+    
+    if (hamburger) hamburger.addEventListener('click', toggleSidebar);
+    if (overlay) overlay.addEventListener('click', toggleSidebar);
+  </script>
+</body>
+</html>
